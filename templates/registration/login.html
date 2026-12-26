@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-aside">
+    <div class="auth-orbit"><span> M </span></div>
+    <p class="eyebrow">YOUR WORKSPACE AWAITS</p>
+    <h1>Good to<br>have you <span class="highlight-text">back.</span></h1>
+    <p class="page-intro">Sign in and pick up where your ideas left off.</p>
+    <div class="auth-aside-foot">WRITE. REVIEW. PUBLISH.</div>
+  </div>
+  <section class="panel auth-panel">
+    <div class="panel-heading">
+      <span class="panel-index">01 / SIGN IN</span>
+      <span class="panel-status">SECURE ACCESS</span>
+    </div>
+    <h2>Welcome back<span class="accent-dot">.</span></h2>
+    <p class="auth-subtitle">Enter your details to access your account.</p>
+    <form method="post" class="styled-form">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button class="button button-primary button-wide" type="submit">Login to workspace <span aria-hidden="true">↗</span></button>
+    </form>
+    <p class="auth-switch">New here? <a href="{% url 'register' %}">Create an account <span aria-hidden="true">→</span></a></p>
+  </section>
+</section>
+{% endblock %}

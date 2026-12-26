@@ -1,0 +1,9 @@
+Virtual_ENV/
+venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+staticfiles/
+.pytest_cache/

@@ -1,0 +1,93 @@
+
+{% extends "base.html" %}
+{% block content %}
+
+<div class="section-kicker"><span class="kicker-line"></span> EDITOR CONTROL CENTER</div>
+
+<section class="page-heading split-heading">
+  <div>
+    <p class="eyebrow">EDITOR WORKSPACE</p>
+    <h1>Review queue<span class="accent-dot">.</span></h1>
+    <p class="page-intro">Check each submission and decide what is ready to go live.</p>
+  </div>
+  <div class="queue-indicator"><span class="queue-indicator-dot"></span> AWAITING YOUR REVIEW</div>
+</section>
+
+<section class="post-grid review-grid">
+{% for post in posts %}
+  <article class="post-card review-card">
+
+    <div class="post-card-top">
+      <span class="status-label status-review">Awaiting review</span>
+      <span class="post-number">SUBMISSION / {{ forloop.counter|stringformat:"02d" }}</span>
+    </div>
+
+    <h2>{{ post.title }}</h2>
+
+    <div class="post-content">{{ post.content|truncatechars:140 }}</div>
+
+    <div class="review-card-footer">
+      <span class="post-author">
+        <span class="author-avatar">{{ post.author.username|first|upper }}</span>
+        Submitted by <strong>{{ post.author.username }}</strong>
+      </span>
+
+      <div class="review-actions">
+        <button type="button" class="text-action read-review"
+          data-title="{{ post.title|escape }}"
+          data-content="{{ post.content|escape }}"
+          data-author="{{ post.author.username|escape }}">
+          Read post ↗
+        </button>
+
+        <form method="post" action="{% url 'review_post' post.id 'publish' %}">
+          {% csrf_token %}
+          <button class="button button-primary" type="submit">Publish <span aria-hidden="true">↗</span></button>
+        </form>
+
+        <form method="post" action="{% url 'review_post' post.id 'reject' %}">
+          {% csrf_token %}
+          <button class="button button-danger" type="submit">Reject</button>
+        </form>
+      </div>
+    </div>
+
+  </article>
+
+{% empty %}
+  <div class="empty-state">
+    <span class="empty-icon">✓</span>
+    <p class="eyebrow">ALL CAUGHT UP</p>
+    <h2>No pending submissions.</h2>
+    <p>There are no posts waiting for your approval.</p>
+  </div>
+{% endfor %}
+</section>
+
+<dialog id="review-reader" style="width:min(850px,90%);max-height:85vh;overflow:auto;background:#171a16;color:#fff;border:1px solid #444;border-radius:16px;padding:30px;">
+  <button type="button" id="close-review-reader" style="float:right;">✕ Close</button>
+  <p id="review-reader-author"></p>
+  <h1 id="review-reader-title"></h1>
+  <div id="review-reader-content" style="white-space:pre-wrap;line-height:1.8;"></div>
+</dialog>
+
+<script>
+  const reviewReader = document.getElementById("review-reader");
+
+  document.querySelectorAll(".read-review").forEach(button => {
+    button.addEventListener("click", () => {
+      document.getElementById("review-reader-title").textContent = button.dataset.title;
+      document.getElementById("review-reader-content").textContent = button.dataset.content;
+      document.getElementById("review-reader-author").textContent =
+        "Submitted by " + button.dataset.author;
+
+      reviewReader.showModal();
+    });
+  });
+
+  document.getElementById("close-review-reader").addEventListener("click", () => {
+    reviewReader.close();
+  });
+</script>
+
+{% endblock %}

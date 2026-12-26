@@ -1,0 +1,88 @@
+
+{% extends "base.html" %}
+{% block content %}
+
+<div class="section-kicker"><span class="kicker-line"></span> CONTENT OVERVIEW</div>
+
+<section class="page-heading split-heading">
+  <div>
+    <p class="eyebrow">YOUR CONTENT SPACE</p>
+    <h1>{{ heading }}<span class="accent-dot">.</span></h1>
+    <p class="page-intro">A clear view of your content, from first draft to published post.</p>
+  </div>
+  {% if user.is_authenticated and perms.blog.add_post %}
+    <a class="button button-primary heading-action" href="{% url 'create_post' %}">Create a post <span aria-hidden="true">↗</span></a>
+  {% endif %}
+</section>
+
+<section class="post-grid">
+{% for post in posts %}
+  <article class="post-card">
+    <div class="post-card-top">
+      <span class="status-label">{{ post.get_status_display }}</span>
+      <span class="post-number">POST / {{ forloop.counter|stringformat:"02d" }}</span>
+    </div>
+
+    <h2>{{ post.title }}</h2>
+
+    <div class="post-content">{{ post.content|truncatechars:140 }}</div>
+
+    <div class="post-card-bottom">
+      <span class="post-author"><span class="author-avatar">{{ post.author.username|first|upper }}</span> {{ post.author.username }}</span>
+
+      <button type="button" class="text-action read-post"
+        data-title="{{ post.title|escape }}"
+        data-content="{{ post.content|escape }}"
+        data-author="{{ post.author.username|escape }}"
+        data-status="{{ post.get_status_display|escape }}">
+        Read post ↗
+      </button>
+
+      {% if show_submit and post.status == 'draft' %}
+        <form method="post" action="{% url 'submit_post' post.id %}" class="card-action">
+          {% csrf_token %}
+          <button class="text-action" type="submit">Send for review <span aria-hidden="true">→</span></button>
+        </form>
+      {% endif %}
+    </div>
+  </article>
+{% empty %}
+  <div class="empty-state">
+    <span class="empty-icon">✳</span>
+    <p class="eyebrow">NOTHING HERE YET</p>
+    <h2>Your content starts here.</h2>
+    <p>There are no posts to display right now. Create your first post to get started.</p>
+    {% if user.is_authenticated and perms.blog.add_post %}
+      <a class="button button-primary empty-action" href="{% url 'create_post' %}">Create your first post <span aria-hidden="true">↗</span></a>
+    {% endif %}
+  </div>
+{% endfor %}
+</section>
+
+<dialog id="post-reader" style="width:min(850px,90%);max-height:85vh;overflow:auto;background:#171a16;color:#fff;border:1px solid #444;border-radius:16px;padding:30px;">
+  <button type="button" id="close-reader" style="float:right;">✕ Close</button>
+  <p id="reader-meta"></p>
+  <h1 id="reader-title"></h1>
+  <div id="reader-content" style="white-space:pre-wrap;line-height:1.8;"></div>
+</dialog>
+
+<script>
+  const reader = document.getElementById("post-reader");
+
+  document.querySelectorAll(".read-post").forEach(button => {
+    button.addEventListener("click", () => {
+      document.getElementById("reader-title").textContent = button.dataset.title;
+      document.getElementById("reader-content").textContent = button.dataset.content;
+      document.getElementById("reader-meta").textContent =
+        button.dataset.author + " · " + button.dataset.status;
+
+      reader.showModal();
+    });
+  });
+
+  document.getElementById("close-reader").addEventListener("click", () => {
+    reader.close();
+  });
+</script>
+
+{% endblock %}

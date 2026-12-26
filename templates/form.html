@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="section-kicker"><span class="kicker-line"></span> CONTENT WORKSPACE</div>
+<section class="form-layout">
+  <div class="form-intro">
+    <p class="eyebrow">CREATE SOMETHING NEW</p>
+    <h1>Put your ideas<br>into <span class="highlight-text">motion.</span></h1>
+    <p class="page-intro">Draft your content, shape your message, and save it to your workspace.</p>
+    <div class="form-note"><span class="note-mark">✳</span><span>Your post will be saved as a draft before it enters the review process.</span></div>
+  </div>
+  <section class="panel form-panel">
+    <div class="panel-heading">
+      <span class="panel-index">01 / EDITOR</span>
+      <span class="panel-status"><span class="status-dot"></span> READY TO WRITE</span>
+    </div>
+    <form method="post" class="styled-form">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button class="button button-primary" type="submit">Save post <span aria-hidden="true">↗</span></button>
+    </form>
+  </section>
+</section>
+{% endblock %}
